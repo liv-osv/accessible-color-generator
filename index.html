@@ -44,7 +44,7 @@
 
     button {
       border: 0;
-      border-radius: 999px;
+      border-radius: 0;
       padding: 12px 18px;
       font-size: 14px;
       cursor: pointer;
@@ -67,7 +67,7 @@
     input[type="number"] {
       width: 90px;
       border: 1px solid #444;
-      border-radius: 8px;
+      border-radius: 0;
       padding: 8px 10px;
       background: #1b1b1b;
       color: #fff;
@@ -82,7 +82,7 @@
     }
 
     .anchor {
-      border-radius: 14px;
+      border-radius: 0;
       padding: 12px;
       min-height: 72px;
       display: flex;
@@ -99,7 +99,7 @@
     }
 
     .swatch {
-      border-radius: 18px;
+      border-radius: 0;
       padding: 16px;
       min-height: 260px;
       display: flex;
@@ -147,7 +147,7 @@
 
     .demo {
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 0;
       font-size: 18px;
       font-weight: 700;
     }
@@ -173,6 +173,10 @@
       color: #ffcb6b;
       font-size: 14px;
     }
+
+    .small, .meta, .demo-label, .footer-note {
+      font-family: Menlo, Consolas, monospace;
+    }
   </style>
 </head>
 <body>
@@ -180,7 +184,7 @@
     <h1>Accessible Color Generator</h1>
     <p>
       Generates vivid <strong>in-between colors</strong> from your six anchor colors, then keeps only colors
-      that achieve at least <strong>7:1</strong> contrast with either black or white.
+      that achieve at least <strong>4.5:1</strong> contrast with either black or white.
       Each swatch includes black and white text previews.
     </p>
 
@@ -195,7 +199,7 @@
 
       <label>
         Contrast min
-        <input id="contrastInput" type="number" min="1" max="21" step="0.1" value="7" />
+        <input id="contrastInput" type="number" min="1" max="21" step="0.1" value="4.5" />
       </label>
     </div>
 
@@ -404,26 +408,11 @@
       return { h, s, l, hex: hslToHex(h, s, l) };
     }
 
-    function generatePalette(anchors, desiredCount = 18, minContrast = 7) {
+    function generatePalette(anchors, desiredCount = 18, minContrast = 4.5) {
       const results = [];
       const seen = new Set();
       let attempts = 0;
       const maxAttempts = 8000;
-
-      for (const hex of anchors) {
-        const contrast = getContrastInfo(hex);
-        if (contrast.recommendedContrast >= minContrast && !seen.has(hex)) {
-          const hsl = hexToHsl(hex);
-          if (!isMuddy(hsl.h, hsl.s, hsl.l)) {
-            results.push({
-              hex,
-              source: "anchor",
-              contrast
-            });
-            seen.add(hex);
-          }
-        }
-      }
 
       while (results.length < desiredCount && attempts < maxAttempts) {
         attempts++;
@@ -533,7 +522,7 @@
 
     function run() {
       const desiredCount = clamp(Number(countInput.value) || 18, 1, 60);
-      const minContrast = clamp(Number(contrastInput.value) || 7, 1, 21);
+      const minContrast = clamp(Number(contrastInput.value) || 4.5, 1, 21);
 
       renderAnchors(currentAnchors);
       const { results, attempts } = generatePalette(currentAnchors, desiredCount, minContrast);
